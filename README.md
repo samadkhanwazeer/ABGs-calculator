@@ -2,7 +2,7 @@
 
 A simple web-based tool for learning Arterial Blood Gas (ABG) interpretation.
 
-**Live demo:** https://your-username.github.io/abgs-interpreter/
+[**Live demo:**https://samadkhanwazeer.github.io/ABGs-calculator/
 
 ## Features
 - Acid-base interpretation with compensation check
