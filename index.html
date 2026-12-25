@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABG Expert™ - Phase 2 Clinical Acid-Base, Stewart & Ventilator System</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    .dark ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: white !important; color: black !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 lg:px-8 py-3 transition-colors">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+          <i data-lucide="activity" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-lg text-slate-900 dark:text-white tracking-tight">ABG Expert™</h1>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-sm">Phase 2 Pro</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Boston • Copenhagen SBE • Stewart Physicochemical • Ventilator Advisory</p>
+        </div>
+      </div>
+
+      <!-- Mode Selector & Header actions -->
+      <div class="flex items-center gap-2.5">
+        <!-- Mode Switcher -->
+        <div class="bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex text-xs font-semibold">
+          <button id="modeSingleBtn" onclick="setAppMode('single')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
+            Single ABG
+          </button>
+          <button id="modeSerialBtn" onclick="setAppMode('serial')" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1">
+            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+            <span>Serial Compare</span>
+          </button>
+        </div>
+
+        <button id="themeToggleBtn" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i id="themeIcon" data-lucide="moon" class="w-5 h-5"></i>
+        </button>
+        <button id="copyNoteBtn" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition">
+          <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Copy Note</span>
+        </button>
+        <button onclick="window.print()" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-sm shadow-indigo-600/30 transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Print / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 lg:px-8 py-6 space-y-6">
+
+    <!-- PRESET CLINICAL SCENARIOS ROW -->
+    <div class="no-print bg-white dark:bg-slate-800/80 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div class="flex items-center justify-between mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <span class="flex items-center gap-2">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5 text-indigo-500"></i>
+          Clinical Presets (Phase 1 & 2)
+        </span>
+        <span class="text-[10px] text-slate-400 lowercase font-normal">click to auto-populate all panels</span>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button onclick="loadPreset('normal')" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 font-medium border border-emerald-200/60 dark:border-emerald-800/40 transition">
+          Normal ABG
+        </button>
+        <button onclick="loadPreset('dka')" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 font-medium border border-rose-200/60 dark:border-rose-800/40 transition">
+          DKA (Severe HAGMA)
+        </button>
+        <button onclick="loadPreset('copd')" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 font-medium border border-amber-200/60 dark:border-amber-800/40 transition">
+          COPD Exacerbation
+        </button>
+        <button onclick="loadPreset('salicylate')" class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 hover:bg-purple-100 font-medium border border-purple-200/60 dark:border-purple-800/40 transition">
+          Salicylate Toxicity (Mixed)
+        </button>
+        <button onclick="loadPreset('vomiting')" class="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 hover:bg-sky-100 font-medium border border-sky-200/60 dark:border-sky-800/40 transition">
+          Severe Vomiting (Met Alk)
+        </button>
+        <button onclick="loadPreset('toxic_alcohol')" class="px-2.5 py-1 rounded-lg bg-fuchsia-50 dark:bg-fuchsia-950/40 text-fuchsia-700 dark:text-fuchsia-300 hover:bg-fuchsia-100 font-medium border border-fuchsia-200/60 dark:border-fuchsia-800/40 transition flex items-center gap-1">
+          <i data-lucide="flask-conical" class="w-3 h-3 text-fuchsia-500"></i> Toxic Alcohol (High Osm Gap)
+        </button>
+        <button onclick="loadPreset('hyperchloremic')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 font-medium border border-indigo-200/60 dark:border-indigo-800/40 transition flex items-center gap-1">
+          <i data-lucide="droplet" class="w-3 h-3 text-indigo-500"></i> Normal Saline Acidosis (Low SIDa)
+        </button>
+        <button onclick="loadPreset('ards_vent')" class="px-2.5 py-1 rounded-lg bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-200 hover:bg-red-200 font-medium border border-red-300 dark:border-red-800 transition flex items-center gap-1">
+          <i data-lucide="wind" class="w-3 h-3 text-red-600"></i> ARDS on Ventilator
+        </button>
+        <button onclick="loadSerialPreset()" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 hover:bg-blue-200 font-medium border border-blue-300 dark:border-blue-800 transition flex items-center gap-1">
+          <i data-lucide="git-compare" class="w-3 h-3 text-blue-600"></i> Serial: Pre vs Post-Naloxone
+        </button>
+      </div>
+    </div>
+
+    <!-- SERIAL TRAJECTORY BANNER (VISIBLE ONLY IN SERIAL MODE) -->
+    <div id="serialBannerCard" class="hidden bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 border border-blue-500/30 shadow-md">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs uppercase font-bold text-blue-300 flex items-center gap-1.5">
+          <i data-lucide="trending-up" class="w-4 h-4 text-blue-400"></i> Serial Trajectory & Delta Progression (Specimen #1 → Specimen #2)
+        </span>
+        <span class="text-xs text-blue-200/80 font-mono">Real-time Comparative Dynamics</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+          <span class="text-slate-400 text-[10px] block">Δ pH</span>
+          <span id="serialDeltaPH" class="font-bold text-sm text-white">+0.00</span>
+        </div>
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+          <span class="text-slate-400 text-[10px] block">Δ PaCO₂</span>
+          <span id="serialDeltaPaCO2" class="font-bold text-sm text-white">0.0 mmHg</span>
+        </div>
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+          <span class="text-slate-400 text-[10px] block">Δ HCO₃⁻</span>
+          <span id="serialDeltaHCO3" class="font-bold text-sm text-white">0.0 mEq/L</span>
+        </div>
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+          <span class="text-slate-400 text-[10px] block">Δ SBE</span>
+          <span id="serialDeltaSBE" class="font-bold text-sm text-white">0.0 mEq/L</span>
+        </div>
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+          <span class="text-slate-400 text-[10px] block">Δ PaO₂</span>
+          <span id="serialDeltaPaO2" class="font-bold text-sm text-white">0.0 mmHg</span>
+        </div>
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+          <span class="text-slate-400 text-[10px] block">Δ P/F Ratio</span>
+          <span id="serialDeltaPF" class="font-bold text-sm text-cyan-300">0.0</span>
+        </div>
+      </div>
+      <p id="serialTrajectorySummary" class="text-xs text-blue-100 mt-2.5 pt-2 border-t border-slate-700/60 leading-relaxed font-medium">
+        Comparing baseline and follow-up blood gases.
+      </p>
+    </div>
+
+    <!-- MAIN GRID: LEFT INPUTS / RIGHT INTERPRETATION & CHARTS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- LEFT COLUMN: INPUT PANELS (5 COLS) -->
+      <div class="lg:col-span-5 space-y-5">
+        
+        <!-- CARD 1: PRIMARY ABG PANEL -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">1</span>
+              <h2 id="card1HeaderTitle" class="font-bold text-slate-800 dark:text-slate-100 text-sm">Primary Blood Gas Parameters</h2>
+            </div>
+            <button onclick="resetToNormal()" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">Reset</button>
+          </div>
+
+          <!-- pH Input -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="inputPH" class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                <span>Arterial pH</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">Normal 7.35 – 7.45</span>
+              </label>
+              <span id="phBadge" class="font-mono text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Normal</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <input type="range" id="sliderPH" min="6.80" max="7.80" step="0.01" value="7.40" class="w-full accent-indigo-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-700 rounded-lg">
+              <input type="number" id="inputPH" min="6.80" max="7.80" step="0.01" value="7.40" class="w-20 px-2.5 py-1.5 text-center font-mono-code font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- PaCO2 Input -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="inputPaCO2" class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                <span>PaCO₂ (mmHg)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">Normal 35 – 45</span>
+              </label>
+              <span id="paco2Badge" class="font-mono text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Normal</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <input type="range" id="sliderPaCO2" min="10" max="110" step="1" value="40" class="w-full accent-indigo-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-700 rounded-lg">
+              <input type="number" id="inputPaCO2" min="10" max="120" step="1" value="40" class="w-20 px-2.5 py-1.5 text-center font-mono-code font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- HCO3- Input -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="inputHCO3" class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                <span>HCO₃⁻ (mEq/L)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">Normal 22 – 26</span>
+              </label>
+              <span id="hco3Badge" class="font-mono text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Normal</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <input type="range" id="sliderHCO3" min="3" max="55" step="0.5" value="24" class="w-full accent-indigo-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-700 rounded-lg">
+              <input type="number" id="inputHCO3" min="2" max="60" step="0.5" value="24" class="w-20 px-2.5 py-1.5 text-center font-mono-code font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Quick calculation consistency banner -->
+          <div id="consistencyBanner" class="text-[11px] p-2.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/50 flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-indigo-500"></i>
+            <span id="consistencyText">Henderson-Hasselbalch: [H⁺] 40.0 nEq/L (Consistent)</span>
+          </div>
+        </div>
+
+        <!-- CARD 2: OXYGENATION & ARDS -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-cyan-50 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold text-xs">2</span>
+              <h2 class="font-bold text-slate-800 dark:text-slate-100 text-sm">Oxygenation & Alveolar Mechanics</h2>
+            </div>
+            <span class="text-[10px] uppercase font-semibold text-slate-400">P/F & A-a</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="inputPaO2" class="text-xs font-semibold text-slate-700 dark:text-slate-300">PaO₂ (mmHg)</label>
+              <input type="number" id="inputPaO2" min="15" max="600" step="1" value="95" class="w-full px-3 py-1.5 font-mono-code font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              <span class="text-[10px] text-slate-400">Normal: 80 – 100</span>
+            </div>
+
+            <div class="space-y-1">
+              <label for="inputFiO2" class="text-xs font-semibold text-slate-700 dark:text-slate-300">FiO₂ (%)</label>
+              <input type="number" id="inputFiO2" min="21" max="100" step="1" value="21" class="w-full px-3 py-1.5 font-mono-code font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              <span class="text-[10px] text-slate-400">Room air = 21%</span>
+            </div>
+
+            <div class="space-y-1">
+              <label for="inputAge" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Patient Age (yrs)</label>
+              <input type="number" id="inputAge" min="1" max="110" step="1" value="40" class="w-full px-3 py-1.5 font-mono-code font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              <span class="text-[10px] text-slate-400">Expected A-a</span>
+            </div>
+
+            <div class="space-y-1">
+              <label for="inputPatm" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Atm Press (mmHg)</label>
+              <input type="number" id="inputPatm" min="400" max="800" step="1" value="760" class="w-full px-3 py-1.5 font-mono-code font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              <span class="text-[10px] text-slate-400">Sea level = 760</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: EXTENDED ELECTROLYTES, STEWART & TOXICOLOGY (PHASE 2 EXPANDED) -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs">3</span>
+              <h2 class="font-bold text-slate-800 dark:text-slate-100 text-sm">Extended Chemistry & Stewart Panel</h2>
+            </div>
+            <label class="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
+              <input type="checkbox" id="toggleLytes" checked class="rounded accent-amber-600">
+              <span>Enable Lytes</span>
+            </label>
+          </div>
+
+          <div id="lytesContainer" class="space-y-3">
+            <!-- Row 1: Na, Cl, Albumin -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="space-y-1">
+                <label for="inputNa" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Na⁺ (mEq/L)</label>
+                <input type="number" id="inputNa" min="100" max="180" step="1" value="140" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+              <div class="space-y-1">
+                <label for="inputCl" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Cl⁻ (mEq/L)</label>
+                <input type="number" id="inputCl" min="60" max="140" step="1" value="104" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+              <div class="space-y-1">
+                <label for="inputAlbumin" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Albumin (g/dL)</label>
+                <input type="number" id="inputAlbumin" min="0.5" max="6.0" step="0.1" value="4.0" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Row 2: K, Lactate, Phosphate (Stewart essentials) -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="space-y-1">
+                <label for="inputK" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">K⁺ (mEq/L)</label>
+                <input type="number" id="inputK" min="1.0" max="9.0" step="0.1" value="4.0" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+              <div class="space-y-1">
+                <label for="inputLactate" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Lactate (mmol/L)</label>
+                <input type="number" id="inputLactate" min="0.2" max="25" step="0.1" value="1.0" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+              <div class="space-y-1">
+                <label for="inputPhosphate" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">PO₄ (mg/dL)</label>
+                <input type="number" id="inputPhosphate" min="0.5" max="15" step="0.1" value="3.5" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Row 3: Glucose, BUN, Measured Osmolality (Toxicology & Osmolar Gap) -->
+            <div class="grid grid-cols-3 gap-2.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+              <div class="space-y-1">
+                <label for="inputGlucose" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Glucose (mg/dL)</label>
+                <input type="number" id="inputGlucose" min="20" max="1500" step="5" value="95" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+              <div class="space-y-1">
+                <label for="inputBUN" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">BUN (mg/dL)</label>
+                <input type="number" id="inputBUN" min="1" max="200" step="1" value="14" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+              <div class="space-y-1">
+                <label for="inputMeasuredOsm" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Meas Osmolality</label>
+                <input type="number" id="inputMeasuredOsm" min="200" max="500" step="1" placeholder="Optional" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SPECIMEN #2 PANEL (SHOWN ONLY IN SERIAL MODE) -->
+        <div id="specimen2Container" class="hidden bg-blue-50/70 dark:bg-blue-950/30 rounded-2xl p-5 border border-blue-200 dark:border-blue-900/60 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-blue-200 dark:border-blue-900/60 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">S2</span>
+              <h2 class="font-bold text-blue-950 dark:text-blue-100 text-sm">Follow-up Specimen #2</h2>
+            </div>
+            <span class="text-[10px] text-blue-700 dark:text-blue-300 font-semibold uppercase">Post-Treatment</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="space-y-1">
+              <label for="s2_inputPH" class="text-xs font-semibold text-slate-700 dark:text-slate-300">pH #2</label>
+              <input type="number" id="s2_inputPH" min="6.80" max="7.80" step="0.01" value="7.38" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+            <div class="space-y-1">
+              <label for="s2_inputPaCO2" class="text-xs font-semibold text-slate-700 dark:text-slate-300">PaCO₂ #2</label>
+              <input type="number" id="s2_inputPaCO2" min="10" max="120" step="1" value="42" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+            <div class="space-y-1">
+              <label for="s2_inputHCO3" class="text-xs font-semibold text-slate-700 dark:text-slate-300">HCO₃⁻ #2</label>
+              <input type="number" id="s2_inputHCO3" min="2" max="60" step="0.5" value="25" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label for="s2_inputPaO2" class="text-xs font-semibold text-slate-700 dark:text-slate-300">PaO₂ #2 (mmHg)</label>
+              <input type="number" id="s2_inputPaO2" min="15" max="600" step="1" value="88" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+            <div class="space-y-1">
+              <label for="s2_inputFiO2" class="text-xs font-semibold text-slate-700 dark:text-slate-300">FiO₂ #2 (%)</label>
+              <input type="number" id="s2_inputFiO2" min="21" max="100" step="1" value="21" class="w-full px-2.5 py-1.5 font-mono-code font-bold text-xs bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: CLINICAL SYNTHESIS, VISUAL NOMOGRAM & TABS (7 COLS) -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- PRIMARY DIAGNOSIS BANNER (HERO CARD) -->
+        <div id="heroCard" class="rounded-2xl p-5 bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-900 text-white shadow-lg border border-indigo-500/20 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between text-xs text-indigo-300 uppercase font-semibold tracking-wider mb-2">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-indigo-400"></i> Primary Clinical Diagnosis
+            </span>
+            <span id="heroTimestamp" class="text-[11px] font-mono text-indigo-300/80"></span>
+          </div>
+
+          <h3 id="heroTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">
+            Normal Acid-Base Status
+          </h3>
+
+          <p id="heroSubtitle" class="text-sm text-slate-300 leading-relaxed mb-4">
+            Patient exhibits normal physiological pH and gas tensions.
+          </p>
+
+          <!-- Key Quantitative Badges Row (Phase 2 includes SBE) -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-3 border-t border-slate-700/60 text-xs">
+            <div class="bg-slate-800/80 rounded-xl p-2 border border-slate-700">
+              <span class="text-slate-400 text-[10px] block">pH Status</span>
+              <span id="statPh" class="font-bold text-sm text-emerald-400">7.40 (Normal)</span>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-2 border border-slate-700">
+              <span class="text-slate-400 text-[10px] block">Std Base Excess</span>
+              <span id="statSBE" class="font-bold text-sm text-purple-300">-0.4 mEq/L</span>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-2 border border-slate-700">
+              <span class="text-slate-400 text-[10px] block">Anion Gap</span>
+              <span id="statAG" class="font-bold text-sm text-indigo-300">12.0 mEq/L</span>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-2 border border-slate-700">
+              <span class="text-slate-400 text-[10px] block">P/F Ratio</span>
+              <span id="statPF" class="font-bold text-sm text-cyan-300">452 (Normal)</span>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-2 border border-slate-700">
+              <span class="text-slate-400 text-[10px] block">A-a Gradient</span>
+              <span id="statAa" class="font-bold text-sm text-amber-300">11.0 mmHg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE ACID-BASE NOMOGRAM / DAVENPORT DIAGRAM -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <i data-lucide="line-chart" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                Davenport Acid-Base Nomogram
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Dynamic 2D physiological mapping with PaCO₂ isobars & patient coordinate</p>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-lg">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              <span id="canvasCoords">pH: 7.40, HCO₃: 24.0</span>
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="relative w-full h-64 sm:h-72 bg-slate-900 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+            <canvas id="nomogramCanvas" class="w-full h-full cursor-crosshair"></canvas>
+            <!-- Overlay legend -->
+            <div class="absolute bottom-2 left-3 flex flex-wrap gap-2 text-[10px] text-slate-300 pointer-events-none bg-slate-950/80 px-2 py-1 rounded-md backdrop-blur border border-slate-800">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Normal</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-400"></span> Acidosis</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> Alkalosis</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Specimen 1</span>
+              <span id="legendS2" class="hidden items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-400"></span> Specimen 2 (Vector)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABBED DETAILED ANALYSIS & PHASE 2 MODULES -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+          
+          <!-- Tab Navigation -->
+          <div class="flex border-b border-slate-200 dark:border-slate-700 text-xs font-semibold overflow-x-auto">
+            <button onclick="switchTab('stepByStep')" id="tabBtn-stepByStep" class="py-3 px-3.5 text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20 flex items-center gap-1.5 whitespace-nowrap transition">
+              <i data-lucide="list-ordered" class="w-4 h-4"></i>
+              <span>6-Step Boston</span>
+            </button>
+            <button onclick="switchTab('stewart')" id="tabBtn-stewart" class="py-3 px-3.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-1.5 whitespace-nowrap transition">
+              <i data-lucide="atom" class="w-4 h-4"></i>
+              <span>Stewart & SBE</span>
+            </button>
+            <button onclick="switchTab('ventAdvisory')" id="tabBtn-ventAdvisory" class="py-3 px-3.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-1.5 whitespace-nowrap transition">
+              <i data-lucide="wind" class="w-4 h-4"></i>
+              <span>Ventilator Advisory</span>
+            </button>
+            <button onclick="switchTab('differentials')" id="tabBtn-differentials" class="py-3 px-3.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-1.5 whitespace-nowrap transition">
+              <i data-lucide="stethoscope" class="w-4 h-4"></i>
+              <span>Differentials</span>
+            </button>
+            <button onclick="switchTab('noteExport')" id="tabBtn-noteExport" class="py-3 px-3.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-1.5 whitespace-nowrap transition">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span>EHR Note</span>
+            </button>
+          </div>
+
+          <!-- TAB CONTENT PANELS -->
+          <div class="p-5">
+
+            <!-- TAB 1: 6-STEP BREAKDOWN -->
+            <div id="tabContent-stepByStep" class="space-y-3.5">
+              
+              <!-- Step 1: pH Status -->
+              <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                <div class="flex-1 text-xs space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-800 dark:text-slate-200 text-sm">pH Status</span>
+                    <span id="step1Badge" class="font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px]">Normal</span>
+                  </div>
+                  <p id="step1Explanation" class="text-slate-600 dark:text-slate-400"></p>
+                </div>
+              </div>
+
+              <!-- Step 2: Primary Disorder -->
+              <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                <div class="flex-1 text-xs space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-800 dark:text-slate-200 text-sm">Primary Disturbance</span>
+                    <span id="step2Badge" class="font-semibold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[11px]">Metabolic vs Respiratory</span>
+                  </div>
+                  <p id="step2Explanation" class="text-slate-600 dark:text-slate-400"></p>
+                </div>
+              </div>
+
+              <!-- Step 3: Compensatory Response -->
+              <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                <div class="flex-1 text-xs space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-800 dark:text-slate-200 text-sm">Compensatory Evaluation</span>
+                    <span id="step3Badge" class="font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-[11px]">Winter's Formula</span>
+                  </div>
+                  <p id="step3Explanation" class="text-slate-600 dark:text-slate-400"></p>
+                </div>
+              </div>
+
+              <!-- Step 4: Anion Gap & Albumin -->
+              <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xs font-bold shrink-0">4</span>
+                <div class="flex-1 text-xs space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-800 dark:text-slate-200 text-sm">Anion Gap & Albumin Correction</span>
+                    <span id="step4Badge" class="font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px]">Normal</span>
+                  </div>
+                  <p id="step4Explanation" class="text-slate-600 dark:text-slate-400"></p>
+                </div>
+              </div>
+
+              <!-- Step 5: Delta Ratio / Delta-Delta -->
+              <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xs font-bold shrink-0">5</span>
+                <div class="flex-1 text-xs space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-800 dark:text-slate-200 text-sm">Delta Ratio (ΔAG / ΔHCO₃⁻)</span>
+                    <span id="step5Badge" class="font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px]">Δ/Δ Ratio</span>
+                  </div>
+                  <p id="step5Explanation" class="text-slate-600 dark:text-slate-400"></p>
+                </div>
+              </div>
+
+              <!-- Step 6: Oxygenation Mechanics -->
+              <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xs font-bold shrink-0">6</span>
+                <div class="flex-1 text-xs space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-800 dark:text-slate-200 text-sm">Oxygenation & A-a Gradient</span>
+                    <span id="step6Badge" class="font-semibold px-2 py-0.5 rounded bg-cyan-100 text-cyan-700 text-[11px]">P/F 452</span>
+                  </div>
+                  <p id="step6Explanation" class="text-slate-600 dark:text-slate-400"></p>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- TAB 2: STEWART PHYSICOCHEMICAL & SBE -->
+            <div id="tabContent-stewart" class="hidden space-y-4 text-xs">
+              <!-- SBE Card -->
+              <div class="p-4 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900/50 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-purple-950 dark:text-purple-200 text-sm flex items-center gap-1.5">
+                    <i data-lucide="scale" class="w-4 h-4 text-purple-500"></i> Copenhagen Standard Base Excess (SBE)
+                  </h4>
+                  <span id="sbeBoxBadge" class="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-purple-200 text-purple-800 dark:bg-purple-900 dark:text-purple-200">0.0 mEq/L</span>
+                </div>
+                <p id="sbeBoxExplanation" class="text-slate-600 dark:text-slate-300 leading-relaxed font-mono-code text-[11px]"></p>
+              </div>
+
+              <!-- Stewart Physicochemical Card -->
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm flex items-center gap-1.5">
+                  <i data-lucide="atom" class="w-4 h-4 text-indigo-500"></i> Stewart-Fencl Strong Ion Analysis
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div class="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span class="text-[10px] text-slate-400 block font-semibold">Apparent SID (SIDa)</span>
+                    <span id="stewartSIDa" class="font-bold text-sm text-indigo-600 dark:text-indigo-400">40.0 mEq/L</span>
+                    <span class="text-[9px] text-slate-400 block">(Na + K) - (Cl + Lac)</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span class="text-[10px] text-slate-400 block font-semibold">Effective SID (SIDe)</span>
+                    <span id="stewartSIDe" class="font-bold text-sm text-indigo-600 dark:text-indigo-400">40.0 mEq/L</span>
+                    <span class="text-[9px] text-slate-400 block">HCO₃⁻ + Alb⁻ + PO₄⁻</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span class="text-[10px] text-slate-400 block font-semibold">Strong Ion Gap (SIG)</span>
+                    <span id="stewartSIG" class="font-bold text-sm text-emerald-600 dark:text-emerald-400">0.0 mEq/L</span>
+                    <span class="text-[9px] text-slate-400 block">SIDa - SIDe (Normal 0±2)</span>
+                  </div>
+                </div>
+                <p id="stewartSummaryText" class="text-slate-600 dark:text-slate-400 text-xs leading-relaxed"></p>
+              </div>
+
+              <!-- Electrolyte Shift & Osmolar Gap Card -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 space-y-1">
+                  <span class="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Potassium-pH Transcellular Shift
+                  </span>
+                  <p id="kShiftText" class="text-slate-600 dark:text-slate-300 font-mono-code text-[11px]"></p>
+                  <p id="caWarningText" class="text-rose-600 dark:text-rose-400 text-[10px] font-semibold"></p>
+                </div>
+                <div class="p-3 rounded-xl bg-fuchsia-50/60 dark:bg-fuchsia-950/20 border border-fuchsia-200 dark:border-fuchsia-900/50 space-y-1">
+                  <span class="font-bold text-fuchsia-800 dark:text-fuchsia-300 flex items-center gap-1.5">
+                    <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i> Serum Osmolar Gap (Toxicology)
+                  </span>
+                  <p id="osmGapText" class="text-slate-600 dark:text-slate-300 font-mono-code text-[11px]">Enter measured osmolality to screen for toxic alcohols.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: VENTILATOR ADVISORY -->
+            <div id="tabContent-ventAdvisory" class="hidden space-y-4 text-xs">
+              <div class="p-4 rounded-xl bg-cyan-50/60 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-900/50 space-y-3">
+                <h4 class="font-bold text-cyan-950 dark:text-cyan-200 text-sm flex items-center gap-1.5">
+                  <i data-lucide="wind" class="w-4 h-4 text-cyan-500"></i> Minute Ventilation Optimizer (PaCO₂ Target)
+                </h4>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="space-y-1">
+                    <label for="ventInputRR" class="font-semibold text-slate-700 dark:text-slate-300">Current RR (bpm)</label>
+                    <input type="number" id="ventInputRR" min="4" max="50" step="1" value="14" class="w-full px-3 py-1.5 font-mono-code font-bold text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-cyan-500 focus:outline-none">
+                  </div>
+                  <div class="space-y-1">
+                    <label for="ventInputVT" class="font-semibold text-slate-700 dark:text-slate-300">Current VT (mL)</label>
+                    <input type="number" id="ventInputVT" min="150" max="900" step="10" value="450" class="w-full px-3 py-1.5 font-mono-code font-bold text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-cyan-500 focus:outline-none">
+                  </div>
+                  <div class="space-y-1">
+                    <label for="ventInputTargetPaCO2" class="font-semibold text-slate-700 dark:text-slate-300">Target PaCO₂ (mmHg)</label>
+                    <input type="number" id="ventInputTargetPaCO2" min="20" max="80" step="1" value="40" class="w-full px-3 py-1.5 font-mono-code font-bold text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-1 focus:ring-cyan-500 focus:outline-none">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                  <div class="p-3 rounded-lg bg-white dark:bg-slate-800 border border-cyan-200 dark:border-cyan-800">
+                    <span class="text-[10px] text-slate-400 block">Recommended Rate</span>
+                    <div class="flex items-baseline gap-2">
+                      <span id="ventRecRR" class="font-bold text-lg text-cyan-600 dark:text-cyan-400">14 bpm</span>
+                      <span id="ventChangeRR" class="text-xs font-semibold text-slate-500">(0 bpm)</span>
+                    </div>
+                    <span class="text-[9px] text-slate-400">New RR = (Current RR × PaCO₂) / Target PaCO₂</span>
+                  </div>
+
+                  <div class="p-3 rounded-lg bg-white dark:bg-slate-800 border border-cyan-200 dark:border-cyan-800">
+                    <span class="text-[10px] text-slate-400 block">Recommended Tidal Volume</span>
+                    <div class="flex items-baseline gap-2">
+                      <span id="ventRecVT" class="font-bold text-lg text-cyan-600 dark:text-cyan-400">450 mL</span>
+                      <span id="ventChangeVT" class="text-xs font-semibold text-slate-500">(0 mL)</span>
+                    </div>
+                    <span class="text-[9px] text-slate-400">New VT = (Current VT × PaCO₂) / Target PaCO₂</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ARDSNet Guidance Matrix Card -->
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-indigo-500"></i> ARDSNet Clinical Oxygenation Guidance
+                </h4>
+                <p id="ardsnetText" class="text-slate-600 dark:text-slate-400 text-xs leading-relaxed font-medium"></p>
+              </div>
+            </div>
+
+            <!-- TAB 4: DIFFERENTIAL DIAGNOSES -->
+            <div id="tabContent-differentials" class="hidden space-y-4 text-xs">
+              <div class="space-y-2">
+                <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm flex items-center gap-1.5">
+                  <i data-lucide="help-circle" class="w-4 h-4 text-indigo-500"></i> Etiologies Matching Current Case
+                </h4>
+                <div id="dynamicDifferentialsList" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <!-- TAB 5: EHR NOTE EXPORT -->
+            <div id="tabContent-noteExport" class="hidden space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-500 dark:text-slate-400">Preformatted clinical progress note for medical record copy-pasting:</span>
+                <button onclick="copyEHRNote()" id="btnCopyNoteTab" class="flex items-center gap-1.5 px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-semibold transition">
+                  <i data-lucide="clipboard" class="w-3.5 h-3.5"></i> Copy Text
+                </button>
+              </div>
+              <textarea id="ehrNoteText" rows="14" readonly class="w-full p-3 font-mono-code text-xs bg-slate-900 text-slate-100 rounded-xl border border-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"></textarea>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- CLINICAL RECOMMENDATIONS FOOTER CALLOUT -->
+    <div id="recommendationsBox" class="bg-gradient-to-r from-indigo-50 via-slate-50 to-indigo-50 dark:from-indigo-950/40 dark:via-slate-900/50 dark:to-indigo-950/40 p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/50 shadow-sm flex items-start gap-3">
+      <div class="p-2 rounded-xl bg-indigo-600 text-white shrink-0 mt-0.5">
+        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+      </div>
+      <div class="flex-1 space-y-1">
+        <h4 class="text-sm font-bold text-indigo-950 dark:text-indigo-200">Recommended Next Steps & Clinical Correlation</h4>
+        <div id="recommendationsList" class="text-xs text-slate-600 dark:text-slate-300 space-y-1"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- JAVASCRIPT LOGIC (PHASE 2 ENGINE & UI CONTROLLER) -->
+  <script>
+    // State management
+    let appMode = 'single'; // 'single' or 'serial'
+    let lastResult1 = null;
+    let lastResult2 = null;
+
+    // Theme Management
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    
+    function initTheme() {
+      if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        themeIcon.setAttribute('data-lucide', 'sun');
+      } else {
+        document.documentElement.classList.remove('dark');
+        themeIcon.setAttribute('data-lucide', 'moon');
+      }
+      lucide.createIcons();
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('color-theme', 'light');
+        themeIcon.setAttribute('data-lucide', 'moon');
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('color-theme', 'dark');
+        themeIcon.setAttribute('data-lucide', 'sun');
+      }
+      lucide.createIcons();
+      drawNomogram();
+    });
+
+    // App Mode Toggle
+    function setAppMode(mode) {
+      appMode = mode;
+      const singleBtn = document.getElementById('modeSingleBtn');
+      const serialBtn = document.getElementById('modeSerialBtn');
+      const s2Container = document.getElementById('specimen2Container');
+      const serialBanner = document.getElementById('serialBannerCard');
+      const legendS2 = document.getElementById('legendS2');
+      const card1Title = document.getElementById('card1HeaderTitle');
+
+      if (mode === 'serial') {
+        singleBtn.className = "px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+        serialBtn.className = "px-2.5 py-1 rounded-lg bg-blue-600 text-white shadow-sm transition flex items-center gap-1";
+        s2Container.classList.remove('hidden');
+        serialBanner.classList.remove('hidden');
+        legendS2.classList.remove('hidden');
+        legendS2.classList.add('flex');
+        card1Title.textContent = "Baseline Specimen #1";
+      } else {
+        singleBtn.className = "px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition";
+        serialBtn.className = "px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1";
+        s2Container.classList.add('hidden');
+        serialBanner.classList.add('hidden');
+        legendS2.classList.add('hidden');
+        legendS2.classList.remove('flex');
+        card1Title.textContent = "Primary Blood Gas Parameters";
+      }
+      calculateABG();
+      drawNomogram();
+    }
+
+    // Input Element References
+    const inputPH = document.getElementById('inputPH');
+    const sliderPH = document.getElementById('sliderPH');
+    const inputPaCO2 = document.getElementById('inputPaCO2');
+    const sliderPaCO2 = document.getElementById('sliderPaCO2');
+    const inputHCO3 = document.getElementById('inputHCO3');
+    const sliderHCO3 = document.getElementById('sliderHCO3');
+
+    const inputPaO2 = document.getElementById('inputPaO2');
+    const inputFiO2 = document.getElementById('inputFiO2');
+    const inputAge = document.getElementById('inputAge');
+    const inputPatm = document.getElementById('inputPatm');
+
+    const toggleLytes = document.getElementById('toggleLytes');
+    const lytesContainer = document.getElementById('lytesContainer');
+    const inputNa = document.getElementById('inputNa');
+    const inputCl = document.getElementById('inputCl');
+    const inputAlbumin = document.getElementById('inputAlbumin');
+    const inputK = document.getElementById('inputK');
+    const inputLactate = document.getElementById('inputLactate');
+    const inputPhosphate = document.getElementById('inputPhosphate');
+    const inputGlucose = document.getElementById('inputGlucose');
+    const inputBUN = document.getElementById('inputBUN');
+    const inputMeasuredOsm = document.getElementById('inputMeasuredOsm');
+
+    // Ventilator Advisory Inputs
+    const ventInputRR = document.getElementById('ventInputRR');
+    const ventInputVT = document.getElementById('ventInputVT');
+    const ventInputTargetPaCO2 = document.getElementById('ventInputTargetPaCO2');
+
+    // Specimen 2 Inputs
+    const s2_inputPH = document.getElementById('s2_inputPH');
+    const s2_inputPaCO2 = document.getElementById('s2_inputPaCO2');
+    const s2_inputHCO3 = document.getElementById('s2_inputHCO3');
+    const s2_inputPaO2 = document.getElementById('s2_inputPaO2');
+    const s2_inputFiO2 = document.getElementById('s2_inputFiO2');
+
+    function syncInput(slider, numberInput) {
+      slider.addEventListener('input', () => { numberInput.value = slider.value; calculateABG(); });
+      numberInput.addEventListener('input', () => { slider.value = numberInput.value; calculateABG(); });
+    }
+
+    syncInput(sliderPH, inputPH);
+    syncInput(sliderPaCO2, inputPaCO2);
+    syncInput(sliderHCO3, inputHCO3);
+
+    [
+      inputPaO2, inputFiO2, inputAge, inputPatm,
+      inputNa, inputCl, inputAlbumin, inputK, inputLactate, inputPhosphate, inputGlucose, inputBUN, inputMeasuredOsm,
+      ventInputRR, ventInputVT, ventInputTargetPaCO2,
+      s2_inputPH, s2_inputPaCO2, s2_inputHCO3, s2_inputPaO2, s2_inputFiO2
+    ].forEach(el => el.addEventListener('input', calculateABG));
+
+    toggleLytes.addEventListener('change', () => {
+      lytesContainer.style.opacity = toggleLytes.checked ? '1' : '0.4';
+      [inputNa, inputCl, inputAlbumin, inputK, inputLactate, inputPhosphate, inputGlucose, inputBUN, inputMeasuredOsm].forEach(el => {
+        el.disabled = !toggleLytes.checked;
+      });
+      calculateABG();
+    });
+
+    // Presets
+    const presets = {
+      normal: { ph: 7.40, paco2: 40, hco3: 24, pao2: 95, fio2: 21, na: 140, cl: 104, alb: 4.0, k: 4.0, lac: 1.0, phos: 3.5, glu: 90, bun: 14, age: 35 },
+      dka: { ph: 7.15, paco2: 20, hco3: 7, pao2: 95, fio2: 21, na: 135, cl: 98, alb: 4.0, k: 5.2, lac: 2.1, phos: 3.2, glu: 480, bun: 28, age: 24 },
+      copd: { ph: 7.28, paco2: 70, hco3: 32, pao2: 55, fio2: 28, na: 138, cl: 94, alb: 3.8, k: 4.2, lac: 1.4, phos: 3.0, glu: 110, bun: 22, age: 68 },
+      salicylate: { ph: 7.46, paco2: 20, hco3: 14, pao2: 98, fio2: 21, na: 140, cl: 104, alb: 4.0, k: 3.8, lac: 3.4, phos: 3.5, glu: 95, bun: 16, age: 30 },
+      vomiting: { ph: 7.52, paco2: 48, hco3: 38, pao2: 88, fio2: 21, na: 138, cl: 86, alb: 4.2, k: 2.9, lac: 1.1, phos: 3.6, glu: 100, bun: 25, age: 45 },
+      toxic_alcohol: { ph: 7.16, paco2: 22, hco3: 8, pao2: 96, fio2: 21, na: 140, cl: 98, alb: 4.0, k: 4.4, lac: 1.8, phos: 3.4, glu: 95, bun: 15, osm: 340, age: 38 },
+      hyperchloremic: { ph: 7.27, paco2: 30, hco3: 13, pao2: 92, fio2: 21, na: 140, cl: 116, alb: 4.0, k: 4.0, lac: 1.0, phos: 3.5, glu: 90, bun: 16, age: 52 },
+      ards_vent: { ph: 7.24, paco2: 56, hco3: 23, pao2: 62, fio2: 60, na: 138, cl: 100, alb: 3.2, k: 4.6, lac: 2.8, phos: 3.2, glu: 120, bun: 20, vent_rr: 16, vent_vt: 420, age: 60 }
+    };
+
+    function loadPreset(name) {
+      setAppMode('single');
+      const p = presets[name];
+      if (!p) return;
+      inputPH.value = p.ph; sliderPH.value = p.ph;
+      inputPaCO2.value = p.paco2; sliderPaCO2.value = p.paco2;
+      inputHCO3.value = p.hco3; sliderHCO3.value = p.hco3;
+      inputPaO2.value = p.pao2;
+      inputFiO2.value = p.fio2;
+      inputAge.value = p.age || 40;
+      inputNa.value = p.na || 140;
+      inputCl.value = p.cl || 104;
+      inputAlbumin.value = p.alb || 4.0;
+      inputK.value = p.k || 4.0;
+      inputLactate.value = p.lac || 1.0;
+      inputPhosphate.value = p.phos || 3.5;
+      inputGlucose.value = p.glu || 95;
+      inputBUN.value = p.bun || 14;
+      inputMeasuredOsm.value = p.osm || '';
+      if (p.vent_rr) ventInputRR.value = p.vent_rr;
+      if (p.vent_vt) ventInputVT.value = p.vent_vt;
+      calculateABG();
+    }
+
+    function loadSerialPreset() {
+      setAppMode('serial');
+      // Baseline: Acute severe opioid hypoventilation
+      inputPH.value = 7.18; sliderPH.value = 7.18;
+      inputPaCO2.value = 70; sliderPaCO2.value = 70;
+      inputHCO3.value = 26; sliderHCO3.value = 26;
+      inputPaO2.value = 50; inputFiO2.value = 21; inputAge.value = 30;
+      // S2: Post-Naloxone & non-invasive ventilation
+      s2_inputPH.value = 7.38;
+      s2_inputPaCO2.value = 42;
+      s2_inputHCO3.value = 25;
+      s2_inputPaO2.value = 88;
+      s2_inputFiO2.value = 21;
+      calculateABG();
+    }
+
+    function resetToNormal() {
+      loadPreset('normal');
+    }
+
+    // Tabs Switcher
+    function switchTab(tabId) {
+      ['stepByStep', 'stewart', 'ventAdvisory', 'differentials', 'noteExport'].forEach(t => {
+        document.getElementById(`tabContent-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tabBtn-${t}`);
+        btn.classList.remove('text-indigo-600', 'dark:text-indigo-400', 'border-b-2', 'border-indigo-600', 'dark:border-indigo-400', 'bg-indigo-50/50', 'dark:bg-indigo-950/20');
+        btn.classList.add('text-slate-600', 'dark:text-slate-400');
+      });
+      document.getElementById(`tabContent-${tabId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tabBtn-${tabId}`);
+      activeBtn.classList.add('text-indigo-600', 'dark:text-indigo-400', 'border-b-2', 'border-indigo-600', 'dark:border-indigo-400', 'bg-indigo-50/50', 'dark:bg-indigo-950/20');
+      activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400');
+    }
+
+    // Core Calculation Routine
+    function calculateABG() {
+      const ph = parseFloat(inputPH.value) || 7.40;
+      const paco2 = parseFloat(inputPaCO2.value) || 40;
+      const hco3 = parseFloat(inputHCO3.value) || 24;
+      const pao2 = parseFloat(inputPaO2.value) || 95;
+      const fio2Pct = parseFloat(inputFiO2.value) || 21;
+      const fio2 = fio2Pct / 100.0;
+      const age = parseInt(inputAge.value) || 40;
+      const patm = parseFloat(inputPatm.value) || 760;
+
+      const hasLytes = toggleLytes.checked;
+      const na = hasLytes ? parseFloat(inputNa.value) || 140 : null;
+      const cl = hasLytes ? parseFloat(inputCl.value) || 104 : null;
+      const alb = hasLytes ? parseFloat(inputAlbumin.value) || 4.0 : 4.0;
+      const k = hasLytes ? parseFloat(inputK.value) || 4.0 : 4.0;
+      const lactate = hasLytes ? parseFloat(inputLactate.value) || 1.0 : 1.0;
+      const phosphate = hasLytes ? parseFloat(inputPhosphate.value) || 3.5 : 3.5;
+      const glucose = hasLytes ? parseFloat(inputGlucose.value) || 95 : 95;
+      const bun = hasLytes ? parseFloat(inputBUN.value) || 14 : 14;
+      const measOsm = (hasLytes && inputMeasuredOsm.value) ? parseFloat(inputMeasuredOsm.value) : null;
+
+      // Inputs badges
+      updateBadge('phBadge', ph < 7.35 ? 'Acidemia' : ph > 7.45 ? 'Alkalemia' : 'Normal', ph < 7.35 ? 'rose' : ph > 7.45 ? 'cyan' : 'emerald');
+      updateBadge('paco2Badge', paco2 > 45 ? 'High (Acid)' : paco2 < 35 ? 'Low (Alk)' : 'Normal', paco2 > 45 ? 'rose' : paco2 < 35 ? 'cyan' : 'emerald');
+      updateBadge('hco3Badge', hco3 < 22 ? 'Low (Acid)' : hco3 > 26 ? 'High (Alk)' : 'Normal', hco3 < 22 ? 'rose' : hco3 > 26 ? 'cyan' : 'emerald');
+
+      // Internal Consistency
+      const hPlusCalc = (24.0 * paco2) / hco3;
+      const phCalc = 9.0 - Math.log10(hPlusCalc);
+      const diff = Math.abs(ph - phCalc);
+      const isConsistent = diff <= 0.08;
+      const consistencyEl = document.getElementById('consistencyBanner');
+      const consistencyText = document.getElementById('consistencyText');
+      if (isConsistent) {
+        consistencyEl.className = "text-[11px] p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-2";
+        consistencyText.innerHTML = `<b>Henderson-Hasselbalch Validated:</b> [H⁺] ${hPlusCalc.toFixed(1)} nEq/L (predicted pH ${phCalc.toFixed(2)}, match ±${diff.toFixed(2)})`;
+      } else {
+        consistencyEl.className = "text-[11px] p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 flex items-center gap-2";
+        consistencyText.innerHTML = `<b>Caution:</b> Measured pH (${ph.toFixed(2)}) deviates by ${diff.toFixed(2)} from Henderson-Hasselbalch prediction (${phCalc.toFixed(2)}). Verify lab entry.`;
+      }
+
+      // Step 1: pH Status
+      let phStatus = "Normal pH";
+      if (ph < 7.35) phStatus = "Acidemia";
+      else if (ph > 7.45) phStatus = "Alkalemia";
+
+      // Step 2: Primary Disorder
+      let primaryDisorders = [];
+      let compStatus = "Not Applicable";
+      let compFormula = "";
+      let compDetails = "";
+      let differentials = [];
+      let recommendations = [];
+
+      if (phStatus === "Acidemia") {
+        const respAcid = paco2 > 45;
+        const metAcid = hco3 < 22;
+        if (respAcid && metAcid) primaryDisorders.push("Mixed Respiratory Acidosis & Metabolic Acidosis");
+        else if (respAcid) primaryDisorders.push("Respiratory Acidosis");
+        else if (metAcid) primaryDisorders.push("Metabolic Acidosis");
+        else primaryDisorders.push(paco2 >= 40 ? "Respiratory Acidosis (Borderline)" : "Metabolic Acidosis (Borderline)");
+      } else if (phStatus === "Alkalemia") {
+        const respAlk = paco2 < 35;
+        const metAlk = hco3 > 26;
+        if (respAlk && metAlk) primaryDisorders.push("Mixed Respiratory Alkalosis & Metabolic Alkalosis");
+        else if (respAlk) primaryDisorders.push("Respiratory Alkalosis");
+        else if (metAlk) primaryDisorders.push("Metabolic Alkalosis");
+        else primaryDisorders.push(paco2 <= 40 ? "Respiratory Alkalosis (Borderline)" : "Metabolic Alkalosis (Borderline)");
+      } else {
+        const respAbnormal = paco2 < 35 || paco2 > 45;
+        const metAbnormal = hco3 < 22 || hco3 > 26;
+        if (!respAbnormal && !metAbnormal) {
+          primaryDisorders.push("Normal Acid-Base Status");
+        } else {
+          if (ph < 7.40) {
+            if (paco2 > 45) primaryDisorders.push("Compensated Respiratory Acidosis (or Mixed Resp Acidosis + Met Alkalosis)");
+            else if (hco3 < 22) primaryDisorders.push("Compensated Metabolic Acidosis (or Mixed Met Acidosis + Resp Alkalosis)");
+            else primaryDisorders.push("Mixed Acid-Base Disorder (Acidemia tendency)");
+          } else if (ph > 7.40) {
+            if (paco2 < 35) primaryDisorders.push("Compensated Respiratory Alkalosis (or Mixed Resp Alkalosis + Met Acidosis)");
+            else if (hco3 > 26) primaryDisorders.push("Compensated Metabolic Alkalosis (or Mixed Met Alkalosis + Resp Acidosis)");
+            else primaryDisorders.push("Mixed Acid-Base Disorder (Alkalemia tendency)");
+          } else {
+            primaryDisorders.push("Mixed Balanced Respiratory & Metabolic Disorder");
+          }
+        }
+      }
+
+      // Step 3: Compensation
+      const hasMetAcid = primaryDisorders.some(d => d.includes("Metabolic Acidosis")) || (hco3 < 22 && ph <= 7.40);
+      const hasMetAlk = primaryDisorders.some(d => d.includes("Metabolic Alkalosis")) || (hco3 > 26 && ph >= 7.40);
+      const hasRespAcid = primaryDisorders.some(d => d.includes("Respiratory Acidosis")) || (paco2 > 45 && ph <= 7.40);
+      const hasRespAlk = primaryDisorders.some(d => d.includes("Respiratory Alkalosis")) || (paco2 < 35 && ph >= 7.40);
+
+      if (hasMetAcid && !primaryDisorders.some(d => d.includes("Mixed Respiratory Acidosis & Metabolic Acidosis"))) {
+        const expPaCO2 = (1.5 * hco3) + 8.0;
+        const minPaCO2 = expPaCO2 - 2.0;
+        const maxPaCO2 = expPaCO2 + 2.0;
+        compFormula = `Winter's Formula: Expected PaCO₂ = (1.5 × ${hco3}) + 8 = ${expPaCO2.toFixed(1)} ± 2 mmHg (Range: ${minPaCO2.toFixed(1)} – ${maxPaCO2.toFixed(1)} mmHg)`;
+        if (paco2 > maxPaCO2) {
+          compStatus = "Inadequate Respiratory Compensation (Concomitant Respiratory Acidosis)";
+          compDetails = `Actual PaCO₂ (${paco2}) is HIGHER than expected (${maxPaCO2.toFixed(1)} mmHg). Indicates respiratory failure / hypoventilation superimposed on metabolic acidosis.`;
+          differentials.push("Respiratory failure, CNS depression, sedation, neuromuscular weakness, pulmonary edema superimposed on metabolic acidosis.");
+        } else if (paco2 < minPaCO2) {
+          compStatus = "Excessive Respiratory Compensation (Concomitant Respiratory Alkalosis)";
+          compDetails = `Actual PaCO₂ (${paco2}) is LOWER than expected (${minPaCO2.toFixed(1)} mmHg). Indicates concurrent hyperventilation.`;
+          differentials.push("Pain, anxiety, sepsis, pulmonary embolism, salicylate toxicity (classic mixed HAGMA + Resp Alk).");
+        } else {
+          compStatus = "Appropriate / Expected Respiratory Compensation";
+          compDetails = `Actual PaCO₂ (${paco2}) falls perfectly within expected Winter's range (${minPaCO2.toFixed(1)} – ${maxPaCO2.toFixed(1)} mmHg).`;
+        }
+      } else if (hasMetAlk && !primaryDisorders.some(d => d.includes("Mixed Respiratory Alkalosis & Metabolic Alkalosis"))) {
+        const expPaCO2 = 40.0 + (0.7 * (hco3 - 24.0));
+        const minPaCO2 = expPaCO2 - 2.0;
+        const maxPaCO2 = expPaCO2 + 2.0;
+        compFormula = `Metabolic Alkalosis Compensation: Expected PaCO₂ = 40 + 0.7 × ([HCO₃⁻] - 24) ± 2 = ${expPaCO2.toFixed(1)} ± 2 mmHg (Range: ${minPaCO2.toFixed(1)} – ${maxPaCO2.toFixed(1)} mmHg)`;
+        if (paco2 > maxPaCO2) {
+          compStatus = "Concomitant Respiratory Acidosis";
+          compDetails = `Actual PaCO₂ (${paco2}) exceeds maximal expected hypoventilation (${maxPaCO2.toFixed(1)} mmHg).`;
+        } else if (paco2 < minPaCO2) {
+          compStatus = "Concomitant Respiratory Alkalosis";
+          compDetails = `Actual PaCO₂ (${paco2}) is lower than expected hypoventilation (${minPaCO2.toFixed(1)} mmHg).`;
+        } else {
+          compStatus = "Appropriate Respiratory Compensation";
+          compDetails = `Actual PaCO₂ (${paco2}) matches predicted hypoventilatory compensation (${minPaCO2.toFixed(1)} – ${maxPaCO2.toFixed(1)} mmHg).`;
+        }
+      } else if (hasRespAcid && !primaryDisorders.some(d => d.includes("Mixed Respiratory Acidosis & Metabolic Acidosis"))) {
+        const deltaPaCO2 = paco2 - 40.0;
+        const acuteHCO3 = 24.0 + (1.0 * (deltaPaCO2 / 10.0));
+        const chronicHCO3 = 24.0 + (3.5 * (deltaPaCO2 / 10.0));
+        compFormula = `Resp Acidosis Compensation: Acute ΔHCO₃ = +1 per 10 mmHg ↑PaCO₂ (Expected: ${acuteHCO3.toFixed(1)} mEq/L) | Chronic ΔHCO₃ = +3.5 per 10 mmHg ↑PaCO₂ (Expected: ${chronicHCO3.toFixed(1)} mEq/L)`;
+        if (Math.abs(hco3 - acuteHCO3) <= 2.0) {
+          compStatus = "Acute Respiratory Acidosis (Minimal Renal Compensation)";
+          compDetails = `Actual HCO₃⁻ (${hco3}) matches acute expected value (${acuteHCO3.toFixed(1)} ± 2). Kidneys have not yet had time (needs 24-72h) to retain bicarbonate.`;
+          differentials.push("Acute hypoventilation: Opioid/sedative overdose, acute asthma attack, laryngospasm, acute pneumothorax, trauma.");
+        } else if (Math.abs(hco3 - chronicHCO3) <= 2.0) {
+          compStatus = "Chronic Respiratory Acidosis (Fully Renal Compensated)";
+          compDetails = `Actual HCO₃⁻ (${hco3}) matches chronic expected value (${chronicHCO3.toFixed(1)} ± 2). Full renal bicarbonate retention present.`;
+          differentials.push("Chronic hypoventilation: COPD, obesity hypoventilation syndrome (Pickwickian), severe kyphoscoliosis, neuromuscular disease (ALS/myasthenia).");
+        } else if (hco3 > acuteHCO3 && hco3 < chronicHCO3) {
+          compStatus = "Partially Compensated / Acute-on-Chronic Respiratory Acidosis";
+          compDetails = `Actual HCO₃⁻ (${hco3}) lies between acute (${acuteHCO3.toFixed(1)}) and chronic (${chronicHCO3.toFixed(1)}) levels.`;
+          differentials.push("Acute COPD exacerbation, subacute respiratory failure.");
+        } else if (hco3 < acuteHCO3 - 2.0) {
+          compStatus = "Respiratory Acidosis with Concomitant Metabolic Acidosis";
+          compDetails = `Actual HCO₃⁻ (${hco3}) is lower than acute response, indicating co-existing metabolic acidosis.`;
+          differentials.push("Cardiac arrest, septic shock with respiratory failure, lactic acidosis plus hypoventilation.");
+        } else {
+          compStatus = "Respiratory Acidosis with Concomitant Metabolic Alkalosis";
+          compDetails = `Actual HCO₃⁻ (${hco3}) exceeds chronic compensatory ceiling.`;
+          differentials.push("COPD patient on chronic loop diuretics (furosemide), or post-hypercapnic metabolic alkalosis.");
+        }
+      } else if (hasRespAlk && !primaryDisorders.some(d => d.includes("Mixed Respiratory Alkalosis & Metabolic Alkalosis"))) {
+        const deltaPaCO2 = 40.0 - paco2;
+        const acuteHCO3 = 24.0 - (2.0 * (deltaPaCO2 / 10.0));
+        const chronicHCO3 = 24.0 - (5.0 * (deltaPaCO2 / 10.0));
+        compFormula = `Resp Alkalosis Compensation: Acute ΔHCO₃ = -2 per 10 mmHg ↓PaCO₂ (Expected: ${acuteHCO3.toFixed(1)} mEq/L) | Chronic ΔHCO₃ = -5 per 10 mmHg ↓PaCO₂ (Expected: ${chronicHCO3.toFixed(1)} mEq/L)`;
+        if (Math.abs(hco3 - acuteHCO3) <= 2.0) {
+          compStatus = "Acute Respiratory Alkalosis (Uncompensated)";
+          compDetails = `Actual HCO₃⁻ (${hco3}) matches acute expected value (${acuteHCO3.toFixed(1)} ± 2).`;
+          differentials.push("Pain, anxiety/hyperventilation syndrome, early asthma, acute pulmonary embolism, early sepsis, salicylate toxicity.");
+        } else if (Math.abs(hco3 - chronicHCO3) <= 2.0) {
+          compStatus = "Chronic Respiratory Alkalosis (Fully Compensated)";
+          compDetails = `Actual HCO₃⁻ (${hco3}) matches chronic expected renal excretion (${chronicHCO3.toFixed(1)} ± 2).`;
+          differentials.push("Chronic hyperventilation: High altitude acclimatization, pregnancy, chronic liver disease (cirrhosis), chronic CNS disease.");
+        } else if (hco3 < chronicHCO3 - 2.0) {
+          compStatus = "Respiratory Alkalosis with Concomitant Metabolic Acidosis";
+          compDetails = `Actual HCO₃⁻ (${hco3}) is lower than chronic compensation.`;
+          differentials.push("Salicylate overdose (classic mixed disorder), sepsis with lactic acidosis + hyperventilation.");
+        } else {
+          compStatus = "Partially Compensated Respiratory Alkalosis";
+          compDetails = `Actual HCO₃⁻ (${hco3}) falls between acute and chronic predictions.`;
+        }
+      }
+
+      // Step 4: Anion Gap & Albumin
+      let agRaw = null;
+      let agCorr = null;
+      let isHagma = false;
+      let deltaRatio = null;
+      let deltaInterp = "";
+      let expectedHCO3NoAG = null;
+
+      if (hasLytes && na !== null && cl !== null) {
+        agRaw = na - (cl + hco3);
+        agCorr = agRaw + (2.5 * (4.0 - alb));
+        isHagma = agCorr > 14.0 || (agCorr > 12.0 && hasMetAcid);
+
+        if (isHagma) {
+          if (!primaryDisorders.some(d => d.includes("Metabolic Acidosis"))) {
+            if (primaryDisorders.length === 1 && primaryDisorders[0] === "Normal Acid-Base Status") {
+              primaryDisorders = ["High Anion Gap Metabolic Acidosis (HAGMA - masked)"];
+            } else {
+              primaryDisorders.push("High Anion Gap Metabolic Acidosis (HAGMA)");
+            }
+          }
+          differentials.push("High Anion Gap Metabolic Acidosis (GOLDMARK / MUDPILES): Glycols, Oxoproline, L-Lactate, D-Lactate, Methanol, Aspirin, Renal failure, Ketoacidosis.");
+          recommendations.push("Order serum lactate, serum ketones (beta-hydroxybutyrate), renal function panel (BUN/Cr), and toxicology screen.");
+
+          // Step 5: Delta Ratio
+          const deltaAG = agCorr - 12.0;
+          const deltaHCO3 = 24.0 - hco3;
+          expectedHCO3NoAG = hco3 + deltaAG;
+
+          if (deltaHCO3 <= 0) {
+            deltaRatio = Infinity;
+            deltaInterp = "Mixed HAGMA + Metabolic Alkalosis (Bicarbonate is normal/high despite elevated Anion Gap!)";
+            if (!primaryDisorders.some(d => d.includes("Metabolic Alkalosis"))) {
+              primaryDisorders.push("Concomitant Metabolic Alkalosis (revealed by Delta Gap)");
+            }
+            differentials.push("DKA or Lactic Acidosis with severe vomiting, NG suction, or diuretic therapy.");
+          } else {
+            deltaRatio = deltaAG / deltaHCO3;
+            if (deltaRatio < 0.4) {
+              deltaInterp = "Predominant Normal Anion Gap Metabolic Acidosis (NAGMA / Hyperchloremic)";
+              if (!primaryDisorders.some(d => d.includes("Normal Anion Gap"))) {
+                primaryDisorders.push("Concomitant Normal Anion Gap Metabolic Acidosis (NAGMA)");
+              }
+              differentials.push("Diarrhea, renal tubular acidosis (RTA), massive 0.9% saline infusion.");
+            } else if (deltaRatio < 0.8) {
+              deltaInterp = "Mixed HAGMA AND Normal Anion Gap Metabolic Acidosis (NAGMA)";
+              if (!primaryDisorders.some(d => d.includes("Normal Anion Gap"))) {
+                primaryDisorders.push("Concomitant Normal Anion Gap Metabolic Acidosis (NAGMA)");
+              }
+              differentials.push("DKA with normal saline resuscitation, or diarrhea with lactic acidosis.");
+            } else if (deltaRatio <= 2.0) {
+              deltaInterp = "Pure High Anion Gap Metabolic Acidosis (HAGMA)";
+            } else {
+              deltaInterp = "Mixed HAGMA AND Metabolic Alkalosis (or pre-existing chronic compensated hypercapnia)";
+              if (!primaryDisorders.some(d => d.includes("Metabolic Alkalosis"))) {
+                primaryDisorders.push("Concomitant Metabolic Alkalosis (revealed by Delta Ratio > 2.0)");
+              }
+              differentials.push("DKA or Lactic Acidosis with concurrent vomiting or diuretic therapy.");
+            }
+          }
+        } else {
+          if (hasMetAcid) {
+            differentials.push("Normal Anion Gap / Hyperchloremic Metabolic Acidosis (USED CARP / HARDUP): Diarrhea, normal saline resuscitation, renal tubular acidosis (RTA), enteric/pancreatic fistula.");
+            recommendations.push("Calculate urine anion gap (UAG = Na + K - Cl) to differentiate renal tubular acidosis (positive UAG) from GI bicarbonate loss (negative UAG).");
+          }
+        }
+      }
+
+      // Step 6: Oxygenation Mechanics
+      const pAlveolarO2 = Math.max(0, ((patm - 47.0) * fio2) - (paco2 / 0.8));
+      const aaGradient = pAlveolarO2 - pao2;
+      const expectedAa = (age / 4.0) + 4.0;
+      const isAaElevated = aaGradient > (expectedAa + 4.0);
+      const pfRatio = pao2 / fio2;
+      const aARatio = pAlveolarO2 > 0 ? pao2 / pAlveolarO2 : 0;
+
+      let hypoxemiaGrade = "Normal Oxygenation";
+      if (pao2 < 40) hypoxemiaGrade = "Severe Hypoxemia";
+      else if (pao2 < 60) hypoxemiaGrade = "Moderate Hypoxemia";
+      else if (pao2 < 80) hypoxemiaGrade = "Mild Hypoxemia";
+
+      let ardsClass = "Normal P/F (> 300)";
+      if (pfRatio < 100) ardsClass = "Severe ARDS criteria (P/F < 100)";
+      else if (pfRatio <= 200) ardsClass = "Moderate ARDS criteria (P/F 100–200)";
+      else if (pfRatio <= 300) ardsClass = "Mild ARDS criteria (P/F 200–300)";
+
+      if (isAaElevated) {
+        differentials.push("Elevated A-a Gradient indicates intrinsic pulmonary defect: V/Q mismatch (pneumonia, PE, COPD, asthma), right-to-left shunt (ARDS, atelectasis), or diffusion impairment.");
+      } else if (hypoxemiaGrade !== "Normal Oxygenation") {
+        differentials.push("Hypoxemia with NORMAL A-a Gradient indicates pure hypoventilation (CNS depression, narcotics, neuromuscular disease) or low inspired oxygen (high altitude).");
+      }
+
+      // PHASE 2 MODULES:
+      // A. Standard Base Excess (SBE)
+      const sbe = 0.9287 * (hco3 - 24.4 + (14.83 * (ph - 7.40)));
+
+      // B. Stewart-Fencl Calculations
+      let sida = null;
+      let side = null;
+      let sig = null;
+      if (hasLytes && na !== null && cl !== null) {
+        sida = (na + k) - (cl + lactate);
+        const albCharge = alb * ((1.23 * ph) - 6.31);
+        const phosCharge = phosphate * ((0.309 * ph) - 0.469);
+        side = hco3 + albCharge + phosCharge;
+        sig = sida - side;
+        if (sig > 2.0) {
+          differentials.push(`Stewart Strong Ion Gap (+${sig.toFixed(1)} mEq/L) confirms unmeasured organic anions.`);
+        }
+      }
+
+      // C. Ventilator Advisory
+      const curRR = parseFloat(ventInputRR.value) || 14;
+      const curVT = parseFloat(ventInputVT.value) || 450;
+      const targetPaCO2 = parseFloat(ventInputTargetPaCO2.value) || 40;
+      const recRR = targetPaCO2 > 0 ? (curRR * paco2) / targetPaCO2 : curRR;
+      const recVT = targetPaCO2 > 0 ? (curVT * paco2) / targetPaCO2 : curVT;
+
+      // D. Electrolyte Dynamics
+      const kShift = -0.6 * ((ph - 7.40) / 0.1);
+      const normK = (k - kShift).toFixed(1);
+
+      // E. Osmolar Gap
+      let calcOsm = null;
+      let osmGap = null;
+      if (hasLytes && na !== null) {
+        calcOsm = (2.0 * na) + (glucose / 18.0) + (bun / 2.8);
+        if (measOsm !== null) {
+          osmGap = measOsm - calcOsm;
+          if (osmGap > 10.0) {
+            differentials.push(`Toxicology Warning: Elevated Osmolar Gap (+${osmGap.toFixed(1)} mOsm/kg). Check for toxic alcohols (methanol, ethylene glycol).`);
+            recommendations.push("Urgent toxicology panel, serum toxic alcohol screen, evaluate fomepizole/hemodialysis.");
+          }
+        }
+      }
+
+      // Deduplicate differentials & recommendations
+      differentials = [...new Set(differentials)];
+      recommendations = [...new Set(recommendations)];
+
+      lastResult1 = {
+        ph, paco2, hco3, pao2, fio2Pct, fio2, age, patm,
+        hasLytes, na, cl, alb, k, lactate, phosphate, glucose, bun, measOsm,
+        agRaw, agCorr, isHagma, deltaRatio, deltaInterp, expectedHCO3NoAG,
+        phStatus, primaryDisorders, compStatus, compFormula, compDetails,
+        pAlveolarO2, aaGradient, expectedAa, isAaElevated, pfRatio, aARatio,
+        hypoxemiaGrade, ardsClass, differentials, recommendations,
+        hPlusCalc, phCalc, isConsistent,
+        sbe, sida, side, sig,
+        curRR, curVT, targetPaCO2, recRR, recVT,
+        kShift, normK, calcOsm, osmGap
+      };
+
+      // If serial mode, compute S2 and deltas
+      if (appMode === 'serial') {
+        calculateSerialABG(lastResult1);
+      }
+
+      renderUI(lastResult1);
+      drawNomogram();
+    }
+
+    function calculateSerialABG(r1) {
+      const s2_ph = parseFloat(s2_inputPH.value) || 7.40;
+      const s2_paco2 = parseFloat(s2_inputPaCO2.value) || 40;
+      const s2_hco3 = parseFloat(s2_inputHCO3.value) || 24;
+      const s2_pao2 = parseFloat(s2_inputPaO2.value) || 95;
+      const s2_fio2 = (parseFloat(s2_inputFiO2.value) || 21) / 100.0;
+      const s2_sbe = 0.9287 * (s2_hco3 - 24.4 + (14.83 * (s2_ph - 7.40)));
+      const s2_pf = s2_pao2 / s2_fio2;
+
+      lastResult2 = { ph: s2_ph, paco2: s2_paco2, hco3: s2_hco3, pao2: s2_pao2, fio2: s2_fio2, sbe: s2_sbe, pfRatio: s2_pf };
+
+      const deltaPH = s2_ph - r1.ph;
+      const deltaPaCO2 = s2_paco2 - r1.paco2;
+      const deltaHCO3 = s2_hco3 - r1.hco3;
+      const deltaSBE = s2_sbe - r1.sbe;
+      const deltaPaO2 = s2_pao2 - r1.pao2;
+      const deltaPF = s2_pf - r1.pfRatio;
+
+      document.getElementById('serialDeltaPH').textContent = `${deltaPH >= 0 ? '+' : ''}${deltaPH.toFixed(2)}`;
+      document.getElementById('serialDeltaPaCO2').textContent = `${deltaPaCO2 >= 0 ? '+' : ''}${deltaPaCO2.toFixed(1)} mmHg`;
+      document.getElementById('serialDeltaHCO3').textContent = `${deltaHCO3 >= 0 ? '+' : ''}${deltaHCO3.toFixed(1)} mEq/L`;
+      document.getElementById('serialDeltaSBE').textContent = `${deltaSBE >= 0 ? '+' : ''}${deltaSBE.toFixed(1)} mEq/L`;
+      document.getElementById('serialDeltaPaO2').textContent = `${deltaPaO2 >= 0 ? '+' : ''}${deltaPaO2.toFixed(1)} mmHg`;
+      document.getElementById('serialDeltaPF').textContent = `${deltaPF >= 0 ? '+' : ''}${deltaPF.toFixed(0)}`;
+
+      let traj = [];
+      if (r1.ph < 7.35 && s2_ph >= 7.35 && s2_ph <= 7.45) traj.push("Acidemia successfully normalized to reference range.");
+      else if (r1.ph < 7.35 && s2_ph > 7.45) traj.push("Post-acidotic overcompensation / alkalemia overshoot noted.");
+      else if (deltaPH > 0.05) traj.push(`Acidemia improving (+${deltaPH.toFixed(2)} pH units).`);
+      
+      if (deltaPaCO2 < -5) traj.push(`Effective CO₂ clearance achieved (PaCO₂ decreased by ${Math.abs(deltaPaCO2).toFixed(1)} mmHg).`);
+      else if (deltaPaCO2 > 5) traj.push(`Progressive hypercapnia noted (PaCO₂ increased by +${deltaPaCO2.toFixed(1)} mmHg).`);
+
+      if (deltaPF > 50) traj.push(`Oxygenation significantly improved (P/F ratio +${deltaPF.toFixed(0)}).`);
+      else if (deltaPF < -50) traj.push(`Oxygenation deterioration detected (P/F ratio -${Math.abs(deltaPF).toFixed(0)}).`);
+
+      document.getElementById('serialTrajectorySummary').textContent = traj.join(" ") || "Parameters remain physiologically stable between specimens.";
+    }
+
+    function updateBadge(id, text, color) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      const colorMap = {
+        rose: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
+        cyan: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300',
+        emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+        amber: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+      };
+      el.className = `font-mono text-xs font-semibold px-2 py-0.5 rounded-full ${colorMap[color] || colorMap.emerald}`;
+    }
+
+    function renderUI(r) {
+      // Hero Card
+      const heroTitle = document.getElementById('heroTitle');
+      const heroSubtitle = document.getElementById('heroSubtitle');
+      const heroTimestamp = document.getElementById('heroTimestamp');
+      
+      heroTitle.textContent = r.primaryDisorders.join(" + ");
+      let subtitleText = `Acid-base state: ${r.phStatus}. SBE: ${r.sbe >= 0 ? '+' : ''}${r.sbe.toFixed(1)} mEq/L. `;
+      if (r.compStatus !== "Not Applicable") subtitleText += `Compensation: ${r.compStatus}. `;
+      if (r.isHagma) subtitleText += `Anion Gap Elevated (${r.agCorr.toFixed(1)} mEq/L). `;
+      subtitleText += `Oxygenation: ${r.hypoxemiaGrade}.`;
+      heroSubtitle.textContent = subtitleText;
+      heroTimestamp.textContent = new Date().toLocaleTimeString();
+
+      // Quantitative Badges
+      const statPh = document.getElementById('statPh');
+      statPh.textContent = `${r.ph.toFixed(2)} (${r.phStatus})`;
+      statPh.className = `font-bold text-sm ${r.ph < 7.35 ? 'text-rose-400' : r.ph > 7.45 ? 'text-cyan-400' : 'text-emerald-400'}`;
+
+      const statSBE = document.getElementById('statSBE');
+      statSBE.textContent = `${r.sbe >= 0 ? '+' : ''}${r.sbe.toFixed(1)} mEq/L`;
+      statSBE.className = `font-bold text-sm ${r.sbe < -3 ? 'text-rose-400' : r.sbe > 3 ? 'text-cyan-400' : 'text-purple-300'}`;
+
+      const statAG = document.getElementById('statAG');
+      if (r.hasLytes) {
+        statAG.textContent = `${r.agCorr.toFixed(1)} mEq/L (${r.isHagma ? 'High' : 'Normal'})`;
+        statAG.className = `font-bold text-sm ${r.isHagma ? 'text-rose-400' : 'text-indigo-300'}`;
+      } else {
+        statAG.textContent = 'Not Entered';
+        statAG.className = 'font-bold text-sm text-slate-400';
+      }
+
+      const statPF = document.getElementById('statPF');
+      statPF.textContent = `${r.pfRatio.toFixed(0)} (${r.pfRatio < 300 ? 'Impaired' : 'Normal'})`;
+      statPF.className = `font-bold text-sm ${r.pfRatio < 200 ? 'text-rose-400' : r.pfRatio < 300 ? 'text-amber-400' : 'text-cyan-300'}`;
+
+      const statAa = document.getElementById('statAa');
+      statAa.textContent = `${r.aaGradient.toFixed(1)} mmHg (${r.isAaElevated ? 'Elevated' : 'Normal'})`;
+      statAa.className = `font-bold text-sm ${r.isAaElevated ? 'text-amber-400' : 'text-emerald-400'}`;
+
+      // Tab 1: 6-Step Breakdown
+      document.getElementById('step1Badge').textContent = r.phStatus;
+      document.getElementById('step1Explanation').textContent = 
+        `Measured pH is ${r.ph.toFixed(2)}. ${r.ph < 7.35 ? 'pH < 7.35 confirms acidemia.' : r.ph > 7.45 ? 'pH > 7.45 confirms alkalemia.' : 'pH is between 7.35 and 7.45 (normal blood pH).'} Henderson-Hasselbalch [H⁺] is ${r.hPlusCalc.toFixed(1)} nEq/L.`;
+
+      document.getElementById('step2Badge').textContent = r.primaryDisorders[0] || "Normal";
+      document.getElementById('step2Explanation').textContent = 
+        `PaCO₂ is ${r.paco2.toFixed(1)} mmHg (ref: 35-45) and HCO₃⁻ is ${r.hco3.toFixed(1)} mEq/L (ref: 22-26). Primary driving disturbance: ${r.primaryDisorders.join(" + ")}.`;
+
+      document.getElementById('step3Badge').textContent = r.compStatus.split('(')[0].trim();
+      document.getElementById('step3Explanation').textContent = 
+        r.compDetails || "No compensatory process triggered (parameters within normal limits).";
+
+      const step4Badge = document.getElementById('step4Badge');
+      const step4Explanation = document.getElementById('step4Explanation');
+      if (r.hasLytes) {
+        step4Badge.textContent = r.isHagma ? `High AG (${r.agCorr.toFixed(1)})` : `Normal AG (${r.agCorr.toFixed(1)})`;
+        step4Badge.className = `font-semibold px-2 py-0.5 rounded text-[11px] ${r.isHagma ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`;
+        step4Explanation.innerHTML = `Raw AG: <b>${r.agRaw.toFixed(1)}</b> mEq/L. Albumin: <b>${r.alb.toFixed(1)}</b> g/dL. Corrected AG = ${r.agRaw.toFixed(1)} + 2.5 × (4.0 - ${r.alb.toFixed(1)}) = <b>${r.agCorr.toFixed(1)} mEq/L</b> (Normal threshold: 14 mEq/L).`;
+      } else {
+        step4Badge.textContent = "Lytes Not Provided";
+        step4Explanation.textContent = "Serum Na⁺ and Cl⁻ were not entered.";
+      }
+
+      const step5Badge = document.getElementById('step5Badge');
+      const step5Explanation = document.getElementById('step5Explanation');
+      if (r.hasLytes && r.isHagma) {
+        step5Badge.textContent = `Δ/Δ: ${r.deltaRatio === Infinity ? '> 2.0' : r.deltaRatio.toFixed(2)}`;
+        step5Explanation.innerHTML = `ΔAG = ${(r.agCorr - 12).toFixed(1)}, ΔHCO₃ = ${(24 - r.hco3).toFixed(1)}. <b>Assessment:</b> ${r.deltaInterp}. Initial expected HCO₃: <b>${r.expectedHCO3NoAG.toFixed(1)} mEq/L</b>.`;
+      } else {
+        step5Badge.textContent = "N/A";
+        step5Explanation.textContent = "Delta ratio is calculated during High Anion Gap Metabolic Acidosis.";
+      }
+
+      document.getElementById('step6Badge').textContent = `P/F: ${r.pfRatio.toFixed(0)}`;
+      document.getElementById('step6Explanation').innerHTML = 
+        `PaO₂ = <b>${r.pao2.toFixed(1)} mmHg</b> on FiO₂ ${r.fio2Pct}%. Alveolar PAO₂ = <b>${r.pAlveolarO2.toFixed(1)} mmHg</b>. A-a Gradient = <b>${r.aaGradient.toFixed(1)} mmHg</b> (${r.isAaElevated ? 'ELEVATED' : 'NORMAL'}). Hypoxemia: <b>${r.hypoxemiaGrade}</b>. P/F Ratio: <b>${r.pfRatio.toFixed(1)}</b> (${r.ardsClass}).`;
+
+      // Tab 2: Stewart & SBE
+      document.getElementById('sbeBoxBadge').textContent = `${r.sbe >= 0 ? '+' : ''}${r.sbe.toFixed(1)} mEq/L`;
+      document.getElementById('sbeBoxExplanation').innerHTML = 
+        `Van Slyke SBE = 0.9287 × (${r.hco3.toFixed(1)} - 24.4 + 14.83 × (${r.ph.toFixed(2)} - 7.40)) = <b>${r.sbe >= 0 ? '+' : ''}${r.sbe.toFixed(1)} mEq/L</b>.<br>` +
+        `Clinical Meaning: ${r.sbe < -3 ? 'Extracellular Base Deficit indicates primary or concurrent metabolic acidosis.' : r.sbe > 3 ? 'Extracellular Base Excess indicates primary or concurrent metabolic alkalosis.' : 'Base balance is within normal limits (-2 to +2 mEq/L).'}`;
+
+      if (r.sida !== null) {
+        document.getElementById('stewartSIDa').textContent = `${r.sida.toFixed(1)} mEq/L`;
+        document.getElementById('stewartSIDe').textContent = `${r.side.toFixed(1)} mEq/L`;
+        document.getElementById('stewartSIG').textContent = `${r.sig >= 0 ? '+' : ''}${r.sig.toFixed(1)} mEq/L`;
+        document.getElementById('stewartSummaryText').innerHTML = 
+          `<b>Physicochemical Assessment:</b> SIDa is ${r.sida < 38 ? 'DECREASED (hyperchloremic acidosis tendency)' : r.sida > 46 ? 'INCREASED (hypochloremic alkalosis tendency)' : 'Normal (40-44 mEq/L)'}. ` +
+          `Strong Ion Gap (SIG) is <b>${r.sig >= 0 ? '+' : ''}${r.sig.toFixed(1)} mEq/L</b> (${r.sig > 2 ? 'ELEVATED: unmeasured strong anions present' : 'within normal neutral range 0±2 mEq/L'}).`;
+      }
+
+      document.getElementById('kShiftText').innerHTML = 
+        `Expected Transcellular Shift: <b>${r.kShift >= 0 ? '+' : ''}${r.kShift.toFixed(2)} mEq/L</b>.<br>Estimated normophysiological K⁺: <b>${r.normK} mEq/L</b> (measured ${r.k.toFixed(1)}).`;
+      document.getElementById('caWarningText').textContent = 
+        r.ph > 7.55 ? "⚠️ Warning: Severe alkalemia precipitates acute drop in ionized Ca²⁺ (tetany risk)!" : "";
+
+      if (r.osmGap !== null) {
+        document.getElementById('osmGapText').innerHTML = 
+          `Calculated Osm: <b>${r.calcOsm.toFixed(1)}</b> | Measured Osm: <b>${r.measOsm}</b><br>` +
+          `<b>Osmolar Gap: ${r.osmGap.toFixed(1)} mOsm/kg</b> ${r.osmGap > 10 ? '<span class="text-rose-600 font-bold">(ELEVATED: Toxic Alcohol Alert!)</span>' : '(Normal < 10)'}`;
+      } else {
+        document.getElementById('osmGapText').textContent = "Enter measured osmolality in the left panel to calculate the Osmolar Gap.";
+      }
+
+      // Tab 3: Ventilator Advisory
+      document.getElementById('ventRecRR').textContent = `${r.recRR.toFixed(1)} bpm`;
+      const diffRR = r.recRR - r.curRR;
+      document.getElementById('ventChangeRR').textContent = `(${diffRR >= 0 ? '+' : ''}${diffRR.toFixed(1)} from ${r.curRR})`;
+
+      document.getElementById('ventRecVT').textContent = `${r.recVT.toFixed(0)} mL`;
+      const diffVT = r.recVT - r.curVT;
+      document.getElementById('ventChangeVT').textContent = `(${diffVT >= 0 ? '+' : ''}${diffVT.toFixed(0)} from ${r.curVT})`;
+
+      let ardsnetAdvice = "Standard protective ventilation (VT 6–8 mL/kg PBW, Pplat < 30 cmH2O).";
+      if (r.pfRatio < 150) {
+        ardsnetAdvice = "Severe ARDS (P/F < 150): Target VT 4–6 mL/kg PBW. Plateau pressure < 30 cmH2O. Titrate higher PEEP (14–24 cmH2O), consider early prone positioning (16h/day) and neuromuscular blockade.";
+      } else if (r.pfRatio <= 200) {
+        ardsnetAdvice = "Moderate ARDS (P/F 100–200): Lung-protective ventilation (VT 6 mL/kg PBW). Titrate PEEP 10–14 cmH2O. Monitor driving pressure (Pplat - PEEP < 15 cmH2O).";
+      } else if (r.pfRatio <= 300) {
+        ardsnetAdvice = "Mild ARDS (P/F 200–300): Low tidal volume strategy (VT 6–8 mL/kg PBW). PEEP titration 5–10 cmH2O.";
+      }
+      document.getElementById('ardsnetText').textContent = ardsnetAdvice;
+
+      // Tab 4: Differentials
+      const diffList = document.getElementById('dynamicDifferentialsList');
+      if (r.differentials.length > 0) {
+        diffList.innerHTML = r.differentials.map((d, i) => `
+          <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">${i+1}</span>
+            <span class="text-slate-700 dark:text-slate-300">${d}</span>
+          </div>
+        `).join('');
+      } else {
+        diffList.innerHTML = `<div class="p-3 text-slate-500 italic">No pathological acid-base disorders detected. Normal physiology.</div>`;
+      }
+
+      // Recommendations
+      const recList = document.getElementById('recommendationsList');
+      const allRecs = [
+        ...r.recommendations,
+        r.isAaElevated ? "Investigate pulmonary parenchyma: chest X-ray/CT, assess for V/Q mismatch, pulmonary embolism, or fluid overload." : null,
+        r.hypoxemiaGrade !== "Normal Oxygenation" && !r.isAaElevated ? "Hypoxemia with normal A-a gradient: assess for hypoventilation (review narcotics, sedatives, neurological exam) or room air hypoxia." : null,
+        r.paco2 > 50 ? "Monitor work of breathing, mental status, and serial blood gases for progressive respiratory failure or CO₂ narcosis." : null
+      ].filter(Boolean);
+
+      recList.innerHTML = allRecs.map(rec => `<div class="flex items-start gap-1.5">• <span>${rec}</span></div>`).join('');
+
+      // EHR Note
+      generateEHRNote(r);
+    }
+
+    function generateEHRNote(r) {
+      const ehrText = document.getElementById('ehrNoteText');
+      let lines = [
+        `ARTERIAL BLOOD GAS (ABG) CLINICAL INTERPRETATION NOTE`,
+        `=======================================================`,
+        `Date/Time: ${new Date().toLocaleString()}`,
+        `Patient Age: ${r.age} | FiO2: ${r.fio2Pct}% | Atmospheric Press: ${r.patm} mmHg`,
+        ``,
+        `1. MEASURED PARAMETERS:`,
+        `  - pH: ${r.ph.toFixed(2)} (ref 7.35-7.45)`,
+        `  - PaCO2: ${r.paco2.toFixed(1)} mmHg (ref 35-45)`,
+        `  - HCO3-: ${r.hco3.toFixed(1)} mEq/L (ref 22-26)`,
+        `  - PaO2: ${r.pao2.toFixed(1)} mmHg (ref 80-100)`,
+        r.hasLytes ? `  - Electrolytes: Na+ ${r.na}, Cl- ${r.cl}, K+ ${r.k}, Albumin ${r.alb} g/dL, Lactate ${r.lactate} mmol/L` : `  - Electrolytes: Not recorded`,
+        ``,
+        `2. ACID-BASE SYNTHESIS:`,
+        `  - Primary Disorder: ${r.primaryDisorders.join(" + ")}`,
+        `  - Acidemia / Alkalemia: ${r.phStatus}`,
+        `  - Standard Base Excess (SBE): ${r.sbe >= 0 ? '+' : ''}${r.sbe.toFixed(1)} mEq/L`,
+        `  - Compensation: ${r.compStatus}`,
+        r.compFormula ? `    (${r.compFormula})` : '',
+        ``,
+        r.hasLytes ? [
+          `3. ANION GAP, STEWART & TOXICOLOGY:`,
+          `  - Corrected Anion Gap: ${r.agCorr.toFixed(1)} mEq/L (${r.isHagma ? 'ELEVATED' : 'Normal'})`,
+          r.isHagma ? `  - Delta Ratio (ΔAG/ΔHCO3): ${r.deltaRatio === Infinity ? '> 2.0' : r.deltaRatio.toFixed(2)} (${r.deltaInterp})` : '',
+          `  - Apparent SID (SIDa): ${r.sida.toFixed(1)} mEq/L | Effective SID (SIDe): ${r.side.toFixed(1)} mEq/L`,
+          `  - Strong Ion Gap (SIG): ${r.sig >= 0 ? '+' : ''}${r.sig.toFixed(1)} mEq/L`,
+          r.osmGap !== null ? `  - Osmolar Gap: ${r.osmGap.toFixed(1)} mOsm/kg (${r.osmGap > 10 ? 'HIGH - Toxic alcohol risk' : 'Normal'})` : '',
+          ``
+        ].filter(Boolean).join('\n') : '',
+        `4. OXYGENATION & ALVEOLAR MECHANICS:`,
+        `  - Status: ${r.hypoxemiaGrade}`,
+        `  - PaO2 / FiO2 Ratio: ${r.pfRatio.toFixed(1)} (${r.ardsClass})`,
+        `  - Alveolar PO2 (PAO2): ${r.pAlveolarO2.toFixed(1)} mmHg | A-a Gradient: ${r.aaGradient.toFixed(1)} mmHg (${r.isAaElevated ? 'ELEVATED' : 'NORMAL'})`,
+        ``,
+        `5. VENTILATOR ADVISORY:`,
+        `  - Current settings: RR ${r.curRR} bpm, VT ${r.curVT} mL, PaCO2 ${r.paco2.toFixed(1)} mmHg`,
+        `  - Target PaCO2 ${r.targetPaCO2} mmHg -> Recommended RR: ${r.recRR.toFixed(1)} bpm, Recommended VT: ${r.recVT.toFixed(0)} mL`
+      ];
+
+      if (appMode === 'serial' && lastResult2) {
+        lines.push(``);
+        lines.push(`6. SERIAL PROGRESSION (Specimen #1 -> #2):`);
+        lines.push(`  - Δ pH: ${document.getElementById('serialDeltaPH').textContent} | Δ PaCO2: ${document.getElementById('serialDeltaPaCO2').textContent} | Δ HCO3: ${document.getElementById('serialDeltaHCO3').textContent}`);
+        lines.push(`  - Δ SBE: ${document.getElementById('serialDeltaSBE').textContent} | Δ P/F: ${document.getElementById('serialDeltaPF').textContent}`);
+        lines.push(`  - Trajectory: ${document.getElementById('serialTrajectorySummary').textContent}`);
+      }
+
+      ehrText.value = lines.filter(line => line !== '').join('\n');
+    }
+
+    function copyEHRNote() {
+      const ehrText = document.getElementById('ehrNoteText');
+      navigator.clipboard.writeText(ehrText.value).then(() => {
+        const btn = document.getElementById('btnCopyNoteTab');
+        const oldHtml = btn.innerHTML;
+        btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i> Copied!`;
+        lucide.createIcons();
+        setTimeout(() => { btn.innerHTML = oldHtml; lucide.createIcons(); }, 2000);
+      });
+    }
+
+    document.getElementById('copyNoteBtn').addEventListener('click', copyEHRNote);
+
+    // -------------------------------------------------------------
+    // CANVAS ACID-BASE NOMOGRAM (DAVENPORT / BOSTON DIAGRAM)
+    // -------------------------------------------------------------
+    const canvas = document.getElementById('nomogramCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasCoords = document.getElementById('canvasCoords');
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.resetTransform();
+      ctx.scale(dpr, dpr);
+      drawNomogram();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    const minPH = 6.90;
+    const maxPH = 7.75;
+    const minHCO3 = 0;
+    const maxHCO3 = 55;
+
+    function getCanvasPos(ph, hco3, width, height) {
+      const padLeft = 45;
+      const padRight = 20;
+      const padTop = 20;
+      const padBottom = 30;
+
+      const plotWidth = width - padLeft - padRight;
+      const plotHeight = height - padTop - padBottom;
+
+      const x = padLeft + ((ph - minPH) / (maxPH - minPH)) * plotWidth;
+      const y = height - padBottom - ((hco3 - minHCO3) / (maxHCO3 - minHCO3)) * plotHeight;
+      return { x, y };
+    }
+
+    function drawNomogram() {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      if (width === 0 || height === 0) return;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const bgFill = isDark ? '#0f172a' : '#1e293b';
+      const gridColor = isDark ? '#1e293b' : '#334155';
+      const textColor = '#94a3b8';
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Background
+      ctx.fillStyle = bgFill;
+      ctx.fillRect(0, 0, width, height);
+
+      // Grid Lines
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = textColor;
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+
+      for (let p = 7.0; p <= 7.7; p += 0.1) {
+        const pt = getCanvasPos(p, 0, width, height);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, 20);
+        ctx.lineTo(pt.x, height - 30);
+        ctx.stroke();
+        ctx.fillText(p.toFixed(1), pt.x, height - 15);
+      }
+      ctx.fillText('pH', width / 2, height - 4);
+
+      ctx.textAlign = 'right';
+      for (let h = 10; h <= 50; h += 10) {
+        const pt = getCanvasPos(minPH, h, width, height);
+        ctx.beginPath();
+        ctx.moveTo(45, pt.y);
+        ctx.lineTo(width - 20, pt.y);
+        ctx.stroke();
+        ctx.fillText(h.toString(), 40, pt.y + 3);
+      }
+      ctx.save();
+      ctx.translate(15, height / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText('HCO₃⁻ (mEq/L)', 0, 0);
+      ctx.restore();
+
+      // PaCO2 Isobars
+      const isobars = [
+        { paco2: 15, label: '15' },
+        { paco2: 25, label: '25' },
+        { paco2: 40, label: '40 mmHg' },
+        { paco2: 60, label: '60' },
+        { paco2: 80, label: '80' },
+        { paco2: 100, label: '100' }
+      ];
+
+      isobars.forEach(iso => {
+        ctx.beginPath();
+        ctx.strokeStyle = iso.paco2 === 40 ? 'rgba(99, 102, 241, 0.6)' : 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = iso.paco2 === 40 ? 1.8 : 1;
+        ctx.setLineDash(iso.paco2 === 40 ? [] : [3, 3]);
+
+        let started = false;
+        for (let p = minPH; p <= maxPH; p += 0.02) {
+          const h = 0.0307 * iso.paco2 * Math.pow(10, p - 6.1);
+          if (h >= minHCO3 && h <= maxHCO3 + 5) {
+            const pt = getCanvasPos(p, h, width, height);
+            if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+            else { ctx.lineTo(pt.x, pt.y); }
+          }
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const pLabel = 7.6;
+        const hLabel = 0.0307 * iso.paco2 * Math.pow(10, pLabel - 6.1);
+        if (hLabel >= 8 && hLabel <= maxHCO3) {
+          const pt = getCanvasPos(pLabel, hLabel, width, height);
+          ctx.fillStyle = iso.paco2 === 40 ? '#818cf8' : '#64748b';
+          ctx.font = '9px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`Pco₂ ${iso.label}`, pt.x + 4, pt.y);
+        }
+      });
+
+      // Normal reference box (7.35-7.45, 22-26)
+      const normPt1 = getCanvasPos(7.35, 26, width, height);
+      const normPt2 = getCanvasPos(7.45, 22, width, height);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(normPt1.x, normPt1.y, normPt2.x - normPt1.x, normPt2.y - normPt1.y);
+      ctx.strokeRect(normPt1.x, normPt1.y, normPt2.x - normPt1.x, normPt2.y - normPt1.y);
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NORMAL', (normPt1.x + normPt2.x) / 2, (normPt1.y + normPt2.y) / 2 + 3);
+
+      // Plot Specimen 1 Point
+      if (lastResult1) {
+        const pt1 = getCanvasPos(lastResult1.ph, lastResult1.hco3, width, height);
+        const cx1 = Math.max(45, Math.min(width - 20, pt1.x));
+        const cy1 = Math.max(20, Math.min(height - 30, pt1.y));
+
+        ctx.beginPath();
+        ctx.arc(cx1, cy1, 14, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx1, cy1, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(appMode === 'serial' ? 'S1' : `Patient (${lastResult1.ph.toFixed(2)}, ${lastResult1.hco3.toFixed(1)})`, cx1, Math.max(30, cy1 - 14));
+
+        // In Serial mode, plot Specimen 2 and draw direction vector arrow
+        if (appMode === 'serial' && lastResult2) {
+          const pt2 = getCanvasPos(lastResult2.ph, lastResult2.hco3, width, height);
+          const cx2 = Math.max(45, Math.min(width - 20, pt2.x));
+          const cy2 = Math.max(20, Math.min(height - 30, pt2.y));
+
+          // Draw Vector Arrow from S1 to S2
+          ctx.beginPath();
+          ctx.strokeStyle = '#60a5fa';
+          ctx.lineWidth = 2.5;
+          ctx.moveTo(cx1, cy1);
+          ctx.lineTo(cx2, cy2);
+          ctx.stroke();
+
+          // Arrowhead
+          const headlen = 10;
+          const angle = Math.atan2(cy2 - cy1, cx2 - cx1);
+          ctx.beginPath();
+          ctx.fillStyle = '#60a5fa';
+          ctx.moveTo(cx2, cy2);
+          ctx.lineTo(cx2 - headlen * Math.cos(angle - Math.PI / 6), cy2 - headlen * Math.sin(angle - Math.PI / 6));
+          ctx.lineTo(cx2 - headlen * Math.cos(angle + Math.PI / 6), cy2 - headlen * Math.sin(angle + Math.PI / 6));
+          ctx.fill();
+
+          // S2 Point
+          ctx.beginPath();
+          ctx.arc(cx2, cy2, 14, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(96, 165, 250, 0.25)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(cx2, cy2, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#3b82f6';
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#93c5fd';
+          ctx.fillText(`S2 (${lastResult2.ph.toFixed(2)}, ${lastResult2.hco3.toFixed(1)})`, cx2, Math.max(30, cy2 - 14));
+        }
+
+        canvasCoords.textContent = `pH: ${lastResult1.ph.toFixed(2)}, HCO₃⁻: ${lastResult1.hco3.toFixed(1)} mEq/L`;
+      }
+    }
+
+    // Hover tracker on Canvas
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      const padLeft = 45;
+      const padRight = 20;
+      const padTop = 20;
+      const padBottom = 30;
+
+      const plotWidth = rect.width - padLeft - padRight;
+      const plotHeight = rect.height - padTop - padBottom;
+
+      if (mouseX >= padLeft && mouseX <= rect.width - padRight && mouseY >= padTop && mouseY <= rect.height - padBottom) {
+        const hoverPH = minPH + ((mouseX - padLeft) / plotWidth) * (maxPH - minPH);
+        const hoverHCO3 = maxHCO3 - ((mouseY - padTop) / plotHeight) * (maxHCO3 - minHCO3);
+        canvasCoords.textContent = `Cursor: pH ${hoverPH.toFixed(2)}, HCO₃⁻ ${hoverHCO3.toFixed(1)}`;
+      }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      if (lastResult1) {
+        canvasCoords.textContent = `pH: ${lastResult1.ph.toFixed(2)}, HCO₃⁻: ${lastResult1.hco3.toFixed(1)} mEq/L`;
+      }
+    });
+
+    // Initialize application
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      resizeCanvas();
+      calculateABG();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
